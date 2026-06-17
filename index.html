@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Neon Arena - 3D FPS Game</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts for retro/futuristic typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- 3D Canvas Container -->
+    <div id="game-container"></div>
+
+    <!-- Hit Red Flash Overlay -->
+    <div id="damage-flash"></div>
+
+    <!-- Start / Main Menu Screen -->
+    <div id="menu-screen" class="overlay">
+        <div class="menu-card glassmorphism animate-fade-in">
+            <h1 class="glow-text">NEON ARENA</h1>
+            <p class="subtitle">3D FIRST-PERSON CYBER SHOWDOWN</p>
+            
+            <div class="game-description">
+                <p>Welcome, pilot. You are locked in the digital grid. A hostile cyber-drone patrols the perimeter. Seek and destroy it before it terminates your system.</p>
+            </div>
+
+            <div class="controls-panel">
+                <h3>MANEUVER CONTROLS</h3>
+                <div class="controls-grid">
+                    <div class="control-row">
+                        <span class="key">▲</span> / <span class="key">▼</span> / <span class="key">W</span> / <span class="key">S</span>
+                        <span class="action">Move Forward / Backward</span>
+                    </div>
+                    <div class="control-row">
+                        <span class="key">Mouse</span> / <span class="key">◀</span> / <span class="key">▶</span>
+                        <span class="action">Look Around (Click screen to lock)</span>
+                    </div>
+                    <div class="control-row">
+                        <span class="key">L-Click</span> / <span class="key">Space</span>
+                        <span class="action">Fire Plasma Laser</span>
+                    </div>
+                </div>
+            </div>
+
+            <button id="start-btn" class="glow-btn">ENTER ARENA <span style="font-size: 0.8rem; opacity: 0.7;">[Press Enter]</span></button>
+        </div>
+    </div>
+
+    <!-- Game Over Screen (Victory/Defeat) -->
+    <div id="gameover-screen" class="overlay hidden">
+        <div class="menu-card glassmorphism">
+            <h2 id="gameover-title" class="glow-text">DEFEAT</h2>
+            <p id="gameover-subtitle" class="subtitle">SYSTEM COMPROMISED</p>
+            
+            <div class="stats-panel">
+                <div class="stat-box">
+                    <span class="stat-label">Accuracy:</span>
+                    <span id="stat-accuracy" class="stat-value">0%</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-label">Time Elapsed:</span>
+                    <span id="stat-time" class="stat-value">0.0s</span>
+                </div>
+            </div>
+
+            <button id="restart-btn" class="glow-btn">REBOOT GRID <span style="font-size: 0.8rem; opacity: 0.7;">[Press Enter]</span></button>
+        </div>
+    </div>
+
+    <!-- Active Game HUD (Heads-Up Display) -->
+    <div id="hud" class="hidden">
+        <!-- Crosshair in center -->
+        <div id="crosshair">
+            <div class="crosshair-dot"></div>
+            <div class="crosshair-ring"></div>
+            <div class="crosshair-ticks">
+                <span></span><span></span><span></span><span></span>
+            </div>
+        </div>
+
+        <!-- Upper Info: Health bars -->
+        <div class="hud-top">
+            <!-- Player Health Status -->
+            <div class="hud-panel player-panel glassmorphism">
+                <div class="panel-header">
+                    <span class="panel-title">SYSTEM INTEGRITY</span>
+                    <span id="player-hp-text" class="panel-value">100%</span>
+                </div>
+                <div class="health-bar-container">
+                    <div id="player-health-bar" class="health-bar-fill player-color"></div>
+                </div>
+            </div>
+
+            <!-- Enemy Health Status -->
+            <div class="hud-panel enemy-panel glassmorphism">
+                <div class="panel-header">
+                    <span class="panel-title">CYBER DRONE #01</span>
+                    <span id="enemy-hp-text" class="panel-value">100%</span>
+                </div>
+                <div class="health-bar-container">
+                    <div id="enemy-health-bar" class="health-bar-fill enemy-color"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Info: Weapons, Ammo, Radar -->
+        <div class="hud-bottom">
+            <!-- Weapons Panel -->
+            <div class="hud-panel weapon-panel glassmorphism">
+                <div class="panel-header">
+                    <span class="panel-title">WEAPON MODULE</span>
+                </div>
+                <div class="weapon-info">
+                    <div class="weapon-name">PLASMA BLASTER</div>
+                    <div class="ammo-indicator">
+                        <span id="ammo-value">10</span><span class="ammo-slash">/</span><span class="ammo-max">∞</span>
+                    </div>
+                </div>
+                <div class="reload-bar-container">
+                    <div id="weapon-charge-bar" class="charge-bar-fill"></div>
+                </div>
+            </div>
+
+            <!-- Radar / Minimap -->
+            <div class="hud-panel radar-panel glassmorphism">
+                <div class="panel-header">
+                    <span class="panel-title">RADAR GRID</span>
+                </div>
+                <div class="radar-container">
+                    <canvas id="radar-canvas" width="120" height="120"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Include Three.js via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="game.js"></script>
+</body>
+</html>

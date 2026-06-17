@@ -1,0 +1,587 @@
+:root {
+    --bg-color: #05020c;
+    --card-bg: rgba(15, 8, 32, 0.65);
+    --border-color: rgba(0, 240, 255, 0.25);
+    --player-color: #00f0ff;
+    --player-glow: rgba(0, 240, 255, 0.5);
+    --enemy-color: #ff007f;
+    --enemy-glow: rgba(ff, 0, 127, 0.5);
+    --accent-color: #e5ff00;
+    --text-color: #e8e6f4;
+    --font-heading: 'Orbitron', sans-serif;
+    --font-body: 'Rajdhani', sans-serif;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background-color: var(--bg-color);
+    font-family: var(--font-body);
+    color: var(--text-color);
+}
+
+/* 3D Render Canvas Container */
+#game-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+}
+
+/* Glassmorphism utility */
+.glassmorphism {
+    background: var(--card-bg);
+    backdrop-filter: blur(12px) saturate(180%);
+    -webkit-backdrop-filter: blur(12px) saturate(180%);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+}
+
+/* Overlay Screen Styles (Start / Game Over) */
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 10;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle, rgba(11, 5, 27, 0.7) 0%, rgba(5, 2, 12, 0.95) 100%);
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.overlay.hidden {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.menu-card {
+    width: 90%;
+    max-width: 550px;
+    padding: 40px;
+    text-align: center;
+    box-shadow: 0 0 40px rgba(0, 0, 0, 0.6), 
+                inset 0 0 20px rgba(0, 240, 255, 0.05),
+                0 0 30px rgba(139, 0, 255, 0.15);
+    transform: translateY(0);
+    transition: transform 0.3s ease;
+}
+
+/* Cyber Typography & Glows */
+.glow-text {
+    font-family: var(--font-heading);
+    font-size: 3.5rem;
+    font-weight: 900;
+    letter-spacing: 4px;
+    color: #fff;
+    text-shadow: 0 0 10px var(--player-glow), 
+                 0 0 20px rgba(0, 240, 255, 0.3), 
+                 0 0 30px rgba(139, 0, 255, 0.5);
+    margin-bottom: 5px;
+}
+
+#gameover-title.glow-text {
+    text-shadow: 0 0 10px rgba(255, 0, 127, 0.8), 
+                 0 0 20px rgba(255, 0, 127, 0.4), 
+                 0 0 35px rgba(255, 0, 127, 0.2);
+}
+
+.subtitle {
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    letter-spacing: 6px;
+    color: var(--player-color);
+    margin-bottom: 25px;
+    font-weight: 700;
+}
+
+#gameover-subtitle {
+    color: var(--enemy-color);
+}
+
+.game-description {
+    font-size: 1.15rem;
+    line-height: 1.6;
+    margin-bottom: 30px;
+    color: rgba(232, 230, 244, 0.85);
+}
+
+/* Controls Grid */
+.controls-panel {
+    border-top: 1px dashed var(--border-color);
+    border-bottom: 1px dashed var(--border-color);
+    padding: 20px 0;
+    margin-bottom: 35px;
+}
+
+.controls-panel h3 {
+    font-family: var(--font-heading);
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
+    color: var(--accent-color);
+}
+
+.controls-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+}
+
+.control-row {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 320px;
+}
+
+.key {
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.3), 0 0 10px rgba(0, 240, 255, 0.1);
+    color: #fff;
+    font-weight: bold;
+    padding: 6px 12px;
+    min-width: 44px;
+    text-align: center;
+    font-family: Arial, sans-serif;
+    font-size: 0.9rem;
+    display: inline-block;
+    margin-right: 15px;
+    text-shadow: 0 0 5px var(--player-color);
+}
+
+.action {
+    font-size: 1.1rem;
+    text-align: left;
+    color: rgba(232, 230, 244, 0.9);
+}
+
+/* Futuristic Neon Button */
+.glow-btn {
+    font-family: var(--font-heading);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: 3px;
+    padding: 15px 40px;
+    background: transparent;
+    border: 2px solid var(--player-color);
+    border-radius: 6px;
+    color: #fff;
+    cursor: pointer;
+    outline: none;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    box-shadow: 0 0 15px rgba(0, 240, 255, 0.2), inset 0 0 10px rgba(0, 240, 255, 0.1);
+}
+
+.glow-btn::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 100%;
+    background: var(--player-color);
+    transform: translate(-50%, -50%) scale(0);
+    transition: transform 0.3s ease;
+    z-index: -1;
+}
+
+.glow-btn:hover {
+    color: #05020c;
+    box-shadow: 0 0 25px var(--player-glow), 0 0 10px var(--player-glow);
+    text-shadow: none;
+}
+
+.glow-btn:hover::before {
+    transform: translate(-50%, -50%) scale(1.2);
+}
+
+#restart-btn {
+    border-color: var(--enemy-color);
+    box-shadow: 0 0 15px rgba(255, 0, 127, 0.2);
+}
+
+#restart-btn::before {
+    background: var(--enemy-color);
+}
+
+#restart-btn:hover {
+    color: #05020c;
+    box-shadow: 0 0 25px var(--enemy-glow), 0 0 10px var(--enemy-glow);
+}
+
+/* Stats panel in Game Over screen */
+.stats-panel {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    margin-bottom: 35px;
+}
+
+.stat-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+    padding: 15px 25px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: rgba(232, 230, 244, 0.6);
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+}
+
+.stat-value {
+    font-family: var(--font-heading);
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--accent-color);
+    text-shadow: 0 0 10px rgba(229, 255, 0, 0.4);
+}
+
+/* Hit Damage Flash screen */
+#damage-flash {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: radial-gradient(circle, rgba(255,0,0,0) 30%, rgba(255,0,100,0.4) 100%);
+    pointer-events: none;
+    z-index: 5;
+    opacity: 0;
+    transition: opacity 0.15s ease-out;
+}
+
+/* Active HUD Container */
+#hud {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    pointer-events: none;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 25px;
+    box-sizing: border-box;
+    transition: opacity 0.5s ease;
+}
+
+#hud.hidden {
+    opacity: 0;
+}
+
+/* HUD Panels */
+.hud-panel {
+    padding: 12px 18px;
+    border-color: rgba(0, 240, 255, 0.15);
+}
+
+.hud-top {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.hud-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    width: 100%;
+}
+
+.panel-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.panel-title {
+    font-size: 0.9rem;
+    letter-spacing: 2px;
+    color: rgba(232, 230, 244, 0.7);
+    font-weight: 700;
+}
+
+.panel-value {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 1.1rem;
+}
+
+/* Health and reload bars */
+.health-bar-container, .reload-bar-container {
+    width: 250px;
+    height: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+}
+
+.health-bar-fill {
+    width: 100%;
+    height: 100%;
+    transition: width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: absolute;
+    left: 0;
+    top: 0;
+}
+
+.health-bar-fill.player-color {
+    background: linear-gradient(90deg, #0090ff 0%, var(--player-color) 100%);
+    box-shadow: 0 0 10px var(--player-glow);
+}
+
+.health-bar-fill.enemy-color {
+    background: linear-gradient(90deg, #b00050 0%, var(--enemy-color) 100%);
+    box-shadow: 0 0 10px var(--enemy-glow);
+}
+
+.player-panel .panel-value {
+    color: var(--player-color);
+    text-shadow: 0 0 5px var(--player-glow);
+}
+
+.enemy-panel .panel-value {
+    color: var(--enemy-color);
+    text-shadow: 0 0 5px var(--enemy-glow);
+}
+
+/* Weapons Panel details */
+.weapon-panel {
+    border-color: rgba(229, 255, 0, 0.15);
+}
+
+.weapon-panel .panel-title {
+    color: rgba(229, 255, 0, 0.7);
+}
+
+.weapon-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+    width: 200px;
+}
+
+.weapon-name {
+    font-family: var(--font-heading);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 1px;
+}
+
+.ammo-indicator {
+    font-family: var(--font-heading);
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--accent-color);
+    text-shadow: 0 0 5px rgba(229, 255, 0, 0.3);
+}
+
+.ammo-slash, .ammo-max {
+    font-size: 1rem;
+    color: rgba(229, 255, 0, 0.5);
+    text-shadow: none;
+}
+
+.reload-bar-container {
+    width: 200px;
+    height: 4px;
+}
+
+.charge-bar-fill {
+    width: 100%;
+    height: 100%;
+    background: var(--accent-color);
+    box-shadow: 0 0 5px rgba(229, 255, 0, 0.5);
+    transition: width 0.05s linear;
+}
+
+/* Radar minimap display */
+.radar-panel {
+    padding: 8px;
+    border-radius: 50%;
+    border-color: rgba(0, 240, 255, 0.2);
+}
+
+.radar-panel .panel-header {
+    display: none; /* Hide header, keep it compact */
+}
+
+.radar-container {
+    width: 120px;
+    height: 120px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    border-radius: 50%;
+    overflow: hidden;
+    background: radial-gradient(circle, rgba(0, 240, 255, 0.03) 0%, rgba(0, 0, 0, 0.7) 100%);
+    box-shadow: inset 0 0 15px rgba(0, 240, 255, 0.2), 0 0 15px rgba(0, 240, 255, 0.1);
+}
+
+#radar-canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+/* Central Crosshair */
+#crosshair {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px;
+    height: 60px;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0.85;
+}
+
+.crosshair-dot {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    background: var(--player-color);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 8px var(--player-color);
+}
+
+.crosshair-ring {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 24px;
+    height: 24px;
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+}
+
+.crosshair-ticks {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.crosshair-ticks span {
+    position: absolute;
+    background: var(--player-color);
+    box-shadow: 0 0 5px var(--player-glow);
+}
+
+/* Top tick */
+.crosshair-ticks span:nth-child(1) {
+    top: 8px;
+    left: 50%;
+    width: 2px;
+    height: 8px;
+    transform: translateX(-50%);
+}
+
+/* Bottom tick */
+.crosshair-ticks span:nth-child(2) {
+    bottom: 8px;
+    left: 50%;
+    width: 2px;
+    height: 8px;
+    transform: translateX(-50%);
+}
+
+/* Left tick */
+.crosshair-ticks span:nth-child(3) {
+    left: 8px;
+    top: 50%;
+    width: 8px;
+    height: 2px;
+    transform: translateY(-50%);
+}
+
+/* Right tick */
+.crosshair-ticks span:nth-child(4) {
+    right: 8px;
+    top: 50%;
+    width: 8px;
+    height: 2px;
+    transform: translateY(-50%);
+}
+
+/* Keyframe animations */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in {
+    animation: fadeIn 0.8s cubic-bezier(0.19, 1, 0.22, 1) forwards;
+}
+
+/* Responsive adjustments */
+@media (max-width: 600px) {
+    .menu-card {
+        padding: 25px 20px;
+    }
+    
+    .glow-text {
+        font-size: 2.2rem;
+    }
+    
+    .subtitle {
+        font-size: 0.8rem;
+    }
+    
+    .health-bar-container {
+        width: 130px;
+    }
+
+    .reload-bar-container {
+        width: 120px;
+    }
+    
+    .weapon-info {
+        width: 120px;
+    }
+    
+    .weapon-name {
+        font-size: 0.9rem;
+    }
+    
+    .ammo-indicator {
+        font-size: 1.1rem;
+    }
+}
